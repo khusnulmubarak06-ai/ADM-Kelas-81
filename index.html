@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Administrasi Kelas 8.1 - SMPN 10 Tualang</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#0F172A', 900: '#0B0F19' },
+                        indigoCustom: '#4F46E5',
+                        emeraldCustom: '#10B981'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        #reader video { border-radius: 1rem; object-fit: cover; }
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- OVERLAY LAYAR LOGIN -->
+    <div id="login-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-indigoCustom text-white text-3xl flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-school"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800">Sistem Kelas 8.1</h2>
+                <p class="text-xs text-slate-500">Silakan login dengan Username & Password Anda</p>
+            </div>
+
+            <div id="login-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-xs font-semibold text-center">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Username atau Password salah!
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="login-username" required placeholder="Masukkan username..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom focus:bg-white transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigoCustom hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 text-sm transition">
+                    <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk ke Sistem
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-100 text-center">
+                <p class="text-[11px] text-slate-400 font-medium">Akun Bawaan Testing:</p>
+                <div class="flex justify-center gap-2 mt-2 text-[10px] text-slate-500">
+                    <span class="px-2 py-1 bg-slate-100 rounded">Admin: <b>admin/123</b></span>
+                    <span class="px-2 py-1 bg-slate-100 rounded">Guru: <b>guru/123</b></span>
+                    <span class="px-2 py-1 bg-slate-100 rounded">Kasir: <b>kasir/123</b></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-navy-900 text-slate-300 flex flex-col justify-between hidden md:flex border-r border-slate-800 select-none h-screen">
+        <div class="flex flex-col flex-1 min-h-0">
+            <div class="h-20 flex-shrink-0 flex items-center px-6 gap-3 border-b border-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-indigoCustom flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-school"></i>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-sm tracking-wide">SMPN 10 Tualang</h1>
+                    <p class="text-xs text-indigo-400 font-medium">Kelas 8.1</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1.5 flex-1 overflow-y-auto sidebar-scroll" id="sidebar-nav">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl bg-indigoCustom text-white font-medium shadow-md transition text-left">
+                    <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                </button>
+                <button onclick="switchTab('students')" id="nav-students" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-user-group w-5"></i> Data Siswa & Wali
+                </button>
+                <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-wallet w-5"></i> Iuran & Kas Kelas
+                </button>
+                <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-qrcode w-5"></i> Absensi QR Kamera
+                </button>
+                <button onclick="switchTab('wa-gateway')" id="nav-wa-gateway" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-brands fa-whatsapp w-5"></i> Laporan WA (18.00)
+                </button>
+                <button onclick="switchTab('subjects')" id="nav-subjects" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-book-open w-5"></i> Mata Pelajaran
+                </button>
+                <button onclick="switchTab('homeroom')" id="nav-homeroom" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-user-tie w-5"></i> Data Wali Kelas
+                </button>
+                <button onclick="switchTab('grades')" id="nav-grades" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-file-invoice w-5"></i> Nilai & UH
+                </button>
+                <button onclick="switchTab('access-control')" id="nav-access-control" class="nav-btn menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition text-left text-amber-400">
+                    <i class="fa-solid fa-user-shield w-5"></i> Pengaturan Akses
+                </button>
+            </nav>
+        </div>
+
+        <!-- USER PROFILE & LOGOUT BUTTON -->
+        <div class="p-4 border-t border-slate-800 flex-shrink-0 space-y-2">
+            <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-800/50">
+                <div class="w-10 h-10 rounded-full bg-indigoCustom flex items-center justify-center text-white font-bold">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <div class="overflow-hidden flex-1">
+                    <h4 id="current-user-display" class="text-sm font-semibold text-white truncate">Administrator</h4>
+                    <p id="current-role-display" class="text-xs text-amber-400 truncate font-medium">Role: Admin</p>
+                </div>
+            </div>
+            <button onclick="handleLogout()" class="w-full py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col h-screen overflow-y-auto bg-slate-50">
+        <header class="h-20 bg-white border-b border-slate-200 px-6 sm:px-10 flex items-center justify-between sticky top-0 z-10">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigoCustom">Administrasi Kelas</span>
+                <h2 class="text-xl font-extrabold text-slate-800">Kelas 8.1 - SMPN 10 Tualang</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-2 bg-emerald-50 text-emerald-600 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Autosave Active
+                </div>
+            </div>
+        </header>
+
+        <main class="p-6 sm:p-10 space-y-8 flex-1">
+
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content active space-y-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigoCustom flex items-center justify-center text-2xl font-bold">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Total Siswa</p>
+                            <h3 id="stat-total-siswa" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Saldo Kas Kelas</p>
+                            <h3 id="stat-saldo-kas" class="text-xl font-bold text-slate-800 mt-1">Rp 0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-2xl font-bold">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Status Scanner Kamera</p>
+                            <h3 class="text-sm font-bold text-emerald-600 mt-1 flex items-center gap-1.5"><i class="fa-solid fa-circle text-xs"></i> Siap Pindai</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl font-bold">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Auto-Send WA</p>
+                            <h3 class="text-sm font-bold text-indigoCustom mt-1">18.00 WIB</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden p-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Matriks Kehadiran Siswa Realtime</h3>
+                            <p class="text-xs text-slate-500">Hasil pindaian QR Code dari Kamera HP/Laptop Guru</p>
+                        </div>
+                        <button onclick="switchTab('attendance')" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition shadow-md flex items-center gap-2">
+                            <i class="fa-solid fa-camera"></i> Buka Kamera Scan QR
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                    <th class="py-3 px-4">No</th>
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">NISN</th>
+                                    <th class="py-3 px-4">Wali Murid</th>
+                                    <th class="py-3 px-4">Status Kehadiran</th>
+                                    <th class="py-3 px-4">Waktu Absen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-attendance-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DATA SISWA & WALI -->
+            <div id="tab-students" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Data Siswa & Kontak Wali Murid</h3>
+                            <p class="text-xs text-slate-500">Kelola NISN, nama siswa, wali murid, dan nomor WhatsApp ortu</p>
+                        </div>
+                        <button onclick="openStudentModal()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Siswa Baru
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                    <th class="py-3 px-4">No</th>
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">NISN</th>
+                                    <th class="py-3 px-4">Jenis Kelamin</th>
+                                    <th class="py-3 px-4">Nama Wali Murid</th>
+                                    <th class="py-3 px-4">No. WhatsApp Wali</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: IURAN & KAS KELAS -->
+            <div id="tab-finance" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <p class="text-xs text-slate-500 font-medium">Total Kas Masuk</p>
+                        <h3 id="fin-total-masuk" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <p class="text-xs text-slate-500 font-medium">Total Kas Keluar</p>
+                        <h3 id="fin-total-keluar" class="text-2xl font-bold text-rose-600 mt-1">Rp 0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm bg-indigo-50/50 border-indigo-100">
+                        <p class="text-xs text-indigo-700 font-medium">Saldo Kas Akhir</p>
+                        <h3 id="fin-saldo-akhir" class="text-2xl font-bold text-indigoCustom mt-1">Rp 0</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800">Rekap Pembayaran Iuran Siswa</h3>
+                                <p class="text-xs text-slate-500">Iuran rutin kas bulanan</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="py-3 px-4">Nama Siswa</th>
+                                        <th class="py-3 px-4">Total Bayar</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-center">Aksi Bayar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-tuition-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-base font-bold text-slate-800">Catatan Arus Kas</h3>
+                            <div class="flex gap-1">
+                                <button onclick="openFinanceModal('Masuk')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">+ Masuk</button>
+                                <button onclick="openFinanceModal('Keluar')" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg transition">- Keluar</button>
+                            </div>
+                        </div>
+                        <div class="space-y-3 max-h-96 overflow-y-auto pr-1" id="finance-history-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: ABSENSI QR KAMERA -->
+            <div id="tab-attendance" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 text-center space-y-4">
+                        <h3 class="text-base font-bold text-slate-800">Pindai QR Siswa</h3>
+                        <p class="text-xs text-slate-500">Arahkan QR Code Kartu Siswa (NISN) ke kamera:</p>
+                        
+                        <div id="reader" class="w-full overflow-hidden rounded-2xl bg-slate-900 border-2 border-indigo-500/30"></div>
+                        
+                        <div id="scan-result" class="p-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold hidden">
+                            <i class="fa-solid fa-circle-check mr-1"></i> Absensi Berhasil Diperbarui!
+                        </div>
+
+                        <div class="flex justify-center gap-2 pt-2">
+                            <button onclick="startScanner()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Aktifkan Kamera
+                            </button>
+                            <button onclick="stopScanner()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl transition">
+                                Matikan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1">Simulasi Scan Manual</h3>
+                            <p class="text-xs text-slate-500 mb-4">Klik tombol di bawah untuk toggle absensi manual:</p>
+                            <div class="space-y-3 max-h-80 overflow-y-auto pr-2" id="qr-student-list"></div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                            <span>Status: Realtime Autosave</span>
+                            <button onclick="resetAttendanceToday()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition">Reset Absen Hari Ini</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: WA GATEWAY -->
+            <div id="tab-wa-gateway" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800"><i class="fa-brands fa-whatsapp text-emerald-500 mr-2"></i> Laporan Otomatis WhatsApp (Pukul 18.00)</h3>
+                            <p class="text-xs text-slate-500">Sistem merekap otomatis kehadiran & nilai UH harian untuk dikirim ke WhatsApp Orang Tua</p>
+                        </div>
+                        <button onclick="triggerWaReportNow()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-paper-plane"></i> Tes Kirim Laporan Sekarang
+                        </button>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Antrean Pesan WA Hari Ini</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="py-3 px-4">Nama Siswa</th>
+                                        <th class="py-3 px-4">Nama Wali</th>
+                                        <th class="py-3 px-4">No WhatsApp</th>
+                                        <th class="py-3 px-4">Status Absen</th>
+                                        <th class="py-3 px-4 text-center">Status Antrean WA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wa-queue-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: MATA PELAJARAN -->
+            <div id="tab-subjects" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Daftar Mata Pelajaran Kelas 8.1</h3>
+                            <p class="text-xs text-slate-500">Kelola mata pelajaran dan guru pengampu</p>
+                        </div>
+                        <button onclick="openSubjectModal()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-plus"></i> Tambah Mata Pelajaran
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="subject-cards-container"></div>
+                </div>
+            </div>
+
+            <!-- TAB 7: DATA WALI KELAS -->
+            <div id="tab-homeroom" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Profil Wali Kelas 8.1</h3>
+                            <p class="text-xs text-slate-500">Informasi utama penanggung jawab kelas</p>
+                        </div>
+                        <button onclick="openHomeroomModal()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Wali Kelas
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row items-center gap-6 p-4 bg-slate-50 rounded-2xl border border-slate-200/60">
+                        <div class="w-24 h-24 rounded-2xl bg-indigoCustom text-white text-4xl font-bold flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <div class="space-y-2 text-center md:text-left">
+                            <h4 id="display-hr-name" class="text-xl font-extrabold text-slate-800">-</h4>
+                            <p class="text-xs text-slate-500 font-medium">NIP: <span id="display-hr-nip" class="font-mono text-slate-700">-</span></p>
+                            <div class="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
+                                <span id="display-hr-phone" class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-600"><i class="fa-solid fa-phone text-emerald-500 mr-1.5"></i>-</span>
+                                <span id="display-hr-email" class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-600"><i class="fa-solid fa-envelope text-indigo-500 mr-1.5"></i>-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 8: NILAI & UH -->
+            <div id="tab-grades" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Daftar Nilai Ulangan Harian (UH)</h3>
+                            <p class="text-xs text-slate-500">Rekap nilai UH siswa per mata pelajaran</p>
+                        </div>
+                        <button onclick="openGradeModal()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-plus-circle"></i> Input Nilai UH Baru
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                    <th class="py-3 px-4">No</th>
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">UH Matematika</th>
+                                    <th class="py-3 px-4">UH B. Indonesia</th>
+                                    <th class="py-3 px-4">UH IPA</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grades-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 9: PENGATURAN AKSES USER -->
+            <div id="tab-access-control" class="tab-content space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-user-shield text-indigoCustom mr-2"></i> Pengaturan Akses Pengguna</h3>
+                            <p class="text-xs text-slate-500">Kelola akun Username & Password untuk guru, admin, atau pengurus kelas</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="resetAllDataToDefault()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition border border-rose-200">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Data Awal
+                            </button>
+                            <button onclick="openUserModal()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-md">
+                                <i class="fa-solid fa-user-plus"></i> Tambah Pengguna Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase">
+                                    <th class="py-3 px-4">No</th>
+                                    <th class="py-3 px-4">Nama Pengguna</th>
+                                    <th class="py-3 px-4">Username</th>
+                                    <th class="py-3 px-4">Password</th>
+                                    <th class="py-3 px-4">Hak Akses (Role)</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODALS SECTION -->
+    <div id="modal-student" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Tambah Data Siswa & Wali</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Siswa</label>
+                    <input type="text" id="input-nama-siswa" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">NISN (Untuk QR Code)</label>
+                    <input type="text" id="input-nisn-siswa" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+                    <select id="input-jk-siswa" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Murid (Orang Tua)</label>
+                    <input type="text" id="input-nama-wali" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali</label>
+                    <input type="text" id="input-wa-wali" placeholder="08123456789" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeStudentModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveStudent()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-finance" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 id="modal-finance-title" class="text-lg font-bold text-slate-800">Catat Transaksi Kas</h3>
+            <input type="hidden" id="input-fin-type">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Transaksi</label>
+                    <input type="text" id="input-fin-desc" placeholder="Contoh: Pembelian Spidol / Kas Masuk" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Nominal (Rp)</label>
+                    <input type="number" id="input-fin-amount" placeholder="10000" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeFinanceModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveFinanceTransaction()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-grade" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Input Nilai UH Siswa</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Siswa</label>
+                    <select id="input-grade-student" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                    <select id="input-grade-subject" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                        <option value="mathGrade">Matematika</option>
+                        <option value="indoGrade">Bahasa Indonesia</option>
+                        <option value="ipaGrade">IPA Terpadu</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Ulangan (0-100)</label>
+                    <input type="number" id="input-grade-value" min="0" max="100" placeholder="85" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeGradeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveGrade()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Nilai</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-user" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Tambah / Edit Pengguna</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pengguna (Pemilik)</label>
+                    <input type="text" id="input-user-fullname" placeholder="Contoh: Pak Hendra / Budi" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
+                    <input type="text" id="input-user-username" placeholder="hendra123" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="text" id="input-user-password" placeholder="pass123" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Hak Akses (Role)</label>
+                    <select id="input-user-role" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                        <option value="Admin">Admin (Akses Penuh)</option>
+                        <option value="Guru">Guru (Absen & Nilai)</option>
+                        <option value="Bendahara">Bendahara (Iuran Kas)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeUserModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveUserAccount()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Pengguna</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-subject" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 id="modal-subject-title" class="text-lg font-bold text-slate-800">Tambah Mata Pelajaran</h3>
+            <input type="hidden" id="edit-subject-index" value="-1">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Mata Pelajaran</label>
+                    <input type="text" id="input-subject-name" placeholder="Contoh: IPA Terpadu" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Pengampu</label>
+                    <input type="text" id="input-subject-teacher" placeholder="Contoh: Drs. Hendra" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeSubjectModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveSubject()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-homeroom" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Edit Data Wali Kelas</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+                    <input type="text" id="input-hr-name" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP</label>
+                    <input type="text" id="input-hr-nip" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
+                    <input type="text" id="input-hr-phone" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                    <input type="email" id="input-hr-email" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigoCustom">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeHomeroomModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button onclick="saveHomeroomTeacher()" class="px-4 py-2 bg-indigoCustom hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM LOGIC -->
+    <script>
+        let html5QrCode = null;
+        let currentUser = null;
+
+        // MAP AKSES TAB SESUAI ROLE
+        const rolePermissions = {
+            'Admin': ['dashboard', 'students', 'finance', 'attendance', 'wa-gateway', 'subjects', 'homeroom', 'grades', 'access-control'],
+            'Guru': ['dashboard', 'attendance', 'wa-gateway', 'subjects', 'homeroom', 'grades'],
+            'Bendahara': ['dashboard', 'finance']
+        };
+
+        // DEFAULT DATA SAMPLE
+        const defaultStudents = [
+            { id: 1, name: "Ahmad Rizky", nisn: "0081234561", gender: "Laki-laki", parent: "Budi Santoso", parentWa: "081234567890", status: "Hadir", time: "07:15", tuition: 20000, mathGrade: 85, indoGrade: 88, ipaGrade: 80 },
+            { id: 2, name: "Siti Nurhaliza", nisn: "0081234562", gender: "Perempuan", parent: "Rahmat Hidayat", parentWa: "081987654321", status: "Hadir", time: "07:10", tuition: 20000, mathGrade: 90, indoGrade: 92, ipaGrade: 95 },
+            { id: 3, name: "Budi Pratama", nisn: "0081234563", gender: "Laki-laki", parent: "Eko Prasetyo", parentWa: "082155554444", status: "Alpa", time: "-", tuition: 0, mathGrade: 70, indoGrade: 75, ipaGrade: 78 }
+        ];
+
+        const defaultHomeroom = {
+            name: "Siti Rahmah, S.Pd.",
+            nip: "19850320 201001 2 015",
+            phone: "0813-7123-4567",
+            email: "siti.rahmah@smpn10tualang.sch.id"
+        };
+
+        const defaultSubjects = [
+            { name: "Matematika", teacher: "Drs. Hendra" },
+            { name: "Bahasa Indonesia", teacher: "Siti Rahmah, S.Pd." },
+            { name: "IPA Terpadu", teacher: "Budi Utomo, M.Si." }
+        ];
+
+        const defaultFinance = [
+            { id: 1, date: "01/08/2026", desc: "Iuran Bulanan Siswa", amount: 40000, type: "Masuk" },
+            { id: 2, date: "02/08/2026", desc: "Beli Spidol & Penghapus", amount: 15000, type: "Keluar" }
+        ];
+
+        const defaultUsers = [
+            { id: 1, name: "Administrator Kelas", username: "admin", password: "123", role: "Admin" },
+            { id: 2, name: "Siti Rahmah (Wali Kelas)", username: "guru", password: "123", role: "Guru" },
+            { id: 3, name: "Ahmad Bendahara", username: "kasir", password: "123", role: "Bendahara" }
+        ];
+
+        // GLOBAL STORE (MEMBACA DARI LOCALSTORAGE / DEFAULT)
+        let students = JSON.parse(localStorage.getItem('sys_students')) || defaultStudents;
+        let homeroomTeacher = JSON.parse(localStorage.getItem('sys_homeroom')) || defaultHomeroom;
+        let subjects = JSON.parse(localStorage.getItem('sys_subjects')) || defaultSubjects;
+        let financeTransactions = JSON.parse(localStorage.getItem('sys_finance')) || defaultFinance;
+        let userAccounts = JSON.parse(localStorage.getItem('sys_users')) || defaultUsers;
+
+        // FUNGSI SIMPAN KE LOCALSTORAGE PERMANEN
+        function saveDataToStorage() {
+            localStorage.setItem('sys_students', JSON.stringify(students));
+            localStorage.setItem('sys_homeroom', JSON.stringify(homeroomTeacher));
+            localStorage.setItem('sys_subjects', JSON.stringify(subjects));
+            localStorage.setItem('sys_finance', JSON.stringify(financeTransactions));
+            localStorage.setItem('sys_users', JSON.stringify(userAccounts));
+        }
+
+        function resetAllDataToDefault() {
+            if (confirm("Apakah Anda yakin ingin mengembalikan semua data ke setelan awal? Semua data yang sudah diinput akan terhapus.")) {
+                localStorage.clear();
+                students = defaultStudents;
+                homeroomTeacher = defaultHomeroom;
+                subjects = defaultSubjects;
+                financeTransactions = defaultFinance;
+                userAccounts = defaultUsers;
+                saveDataToStorage();
+                renderAll();
+                alert("Sistem berhasil di-reset ke data bawaan.");
+            }
+        }
+
+        // LOGIKA AUTHENTICATION LOGIN & LOGOUT
+        function handleLogin(event) {
+            event.preventDefault();
+            const uInput = document.getElementById('login-username').value.trim();
+            const pInput = document.getElementById('login-password').value.trim();
+
+            const user = userAccounts.find(u => u.username === uInput && u.password === pInput);
+
+            if (user) {
+                currentUser = user;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+                
+                document.getElementById('current-user-display').innerText = currentUser.name;
+                document.getElementById('current-role-display').innerText = 'Role: ' + currentUser.role;
+
+                applyRolePermissions();
+                renderAll();
+                switchTab('dashboard');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-screen').classList.remove('hidden');
+            if (html5QrCode) stopScanner();
+        }
+
+        function applyRolePermissions() {
+            if (!currentUser) return;
+            const allowedTabs = rolePermissions[currentUser.role] || [];
+            
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                const tabId = btn.id.replace('nav-', '');
+                if (allowedTabs.includes(tabId)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+        }
+
+        function switchTab(tabId) {
+            if (currentUser && !rolePermissions[currentUser.role].includes(tabId)) {
+                alert('Akses Ditolak: Role ' + currentUser.role + ' tidak memiliki wewenang ke menu ini!');
+                return;
+            }
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigoCustom', 'text-white');
+                btn.classList.add('hover:bg-slate-800');
+            });
+
+            const activeTab = document.getElementById('tab-' + tabId);
+            const activeNav = document.getElementById('nav-' + tabId);
+
+            if (activeTab) activeTab.classList.add('active');
+            if (activeNav) {
+                activeNav.classList.add('bg-indigoCustom', 'text-white');
+                activeNav.classList.remove('hover:bg-slate-800');
+            }
+        }
+
+        // RENDER MASTER
+        function renderAll() {
+            renderDashboard();
+            renderStudents();
+            renderFinance();
+            renderAttendanceList();
+            renderWaQueue();
+            renderSubjects();
+            renderHomeroom();
+            renderGrades();
+            renderUsers();
+            saveDataToStorage(); // Auto-save setiap ada perubahan render
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-total-siswa').innerText = students.length;
+            const totalIn = financeTransactions.filter(t => t.type === 'Masuk').reduce((acc, t) => acc + t.amount, 0);
+            const totalOut = financeTransactions.filter(t => t.type === 'Keluar').reduce((acc, t) => acc + t.amount, 0);
+            document.getElementById('stat-saldo-kas').innerText = 'Rp ' + (totalIn - totalOut).toLocaleString('id-ID');
+
+            const tbody = document.getElementById('matrix-attendance-body');
+            tbody.innerHTML = '';
+            students.forEach((s, index) => {
+                const statusColor = s.status === 'Hadir' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4">${index + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4 font-mono text-slate-500 text-xs">${s.nisn}</td>
+                        <td class="py-3 px-4">${s.parent}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusColor}">${s.status}</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-500">${s.time}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderStudents() {
+            const tbody = document.getElementById('students-table-body');
+            tbody.innerHTML = '';
+            students.forEach((s, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4">${index + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4 font-mono text-slate-500 text-xs">${s.nisn}</td>
+                        <td class="py-3 px-4">${s.gender}</td>
+                        <td class="py-3 px-4">${s.parent}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-indigo-600">${s.parentWa}</td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="deleteStudent(${s.id})" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderFinance() {
+            const totalIn = financeTransactions.filter(t => t.type === 'Masuk').reduce((acc, t) => acc + t.amount, 0);
+            const totalOut = financeTransactions.filter(t => t.type === 'Keluar').reduce((acc, t) => acc + t.amount, 0);
+
+            document.getElementById('fin-total-masuk').innerText = 'Rp ' + totalIn.toLocaleString('id-ID');
+            document.getElementById('fin-total-keluar').innerText = 'Rp ' + totalOut.toLocaleString('id-ID');
+            document.getElementById('fin-saldo-akhir').innerText = 'Rp ' + (totalIn - totalOut).toLocaleString('id-ID');
+
+            const tbody = document.getElementById('student-tuition-table-body');
+            tbody.innerHTML = '';
+            students.forEach((s) => {
+                const isPaid = s.tuition >= 20000;
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4 font-semibold">Rp ${s.tuition.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${isPaid ? 'Lunas' : 'Belum Lunas'}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="payTuition(${s.id})" class="px-3 py-1 bg-indigoCustom hover:bg-indigo-700 text-white rounded-lg text-xs font-medium">+10rb</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const historyList = document.getElementById('finance-history-list');
+            historyList.innerHTML = '';
+            financeTransactions.forEach(t => {
+                const isMasuk = t.type === 'Masuk';
+                historyList.innerHTML += `
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${t.desc}</p>
+                            <span class="text-[10px] text-slate-400">${t.date}</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                                ${isMasuk ? '+' : '-'} Rp ${t.amount.toLocaleString('id-ID')}
+                            </p>
+                            <span class="text-[10px] font-semibold text-slate-500">${t.type}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderGrades() {
+            const tbody = document.getElementById('grades-table-body');
+            tbody.innerHTML = '';
+            students.forEach((s, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4">${index + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 text-indigoCustom rounded-lg font-bold text-xs">${s.mathGrade || 0}</span></td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-lg font-bold text-xs">${s.indoGrade || 0}</span></td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 bg-purple-50 text-purple-600 rounded-lg font-bold text-xs">${s.ipaGrade || 0}</span></td>
+                        <td class="py-3 px-4 text-center"><span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Tersimpan</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+            userAccounts.forEach((u, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4">${index + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${u.name}</td>
+                        <td class="py-3 px-4 font-mono text-indigo-600 text-xs font-bold">${u.username}</td>
+                        <td class="py-3 px-4 font-mono text-slate-400 text-xs">${u.password}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">${u.role}</span></td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="deleteUser(${u.id})" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // MODAL FUNCTIONS
+        function openGradeModal() {
+            const select = document.getElementById('input-grade-student');
+            select.innerHTML = '';
+            students.forEach(s => { select.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
+            document.getElementById('modal-grade').classList.remove('hidden');
+            document.getElementById('modal-grade').classList.add('flex');
+        }
+        function closeGradeModal() { document.getElementById('modal-grade').classList.add('hidden'); document.getElementById('modal-grade').classList.remove('flex'); }
+        
+        function saveGrade() {
+            const studentId = parseInt(document.getElementById('input-grade-student').value);
+            const subjectKey = document.getElementById('input-grade-subject').value;
+            const value = parseInt(document.getElementById('input-grade-value').value) || 0;
+            const student = students.find(s => s.id === studentId);
+            if (student) { student[subjectKey] = value; renderAll(); closeGradeModal(); }
+        }
+
+        function openUserModal() { document.getElementById('modal-user').classList.remove('hidden'); document.getElementById('modal-user').classList.add('flex'); }
+        function closeUserModal() { document.getElementById('modal-user').classList.add('hidden'); document.getElementById('modal-user').classList.remove('flex'); }
+
+        function saveUserAccount() {
+            const name = document.getElementById('input-user-fullname').value;
+            const username = document.getElementById('input-user-username').value;
+            const password = document.getElementById('input-user-password').value;
+            const role = document.getElementById('input-user-role').value;
+            if (!name || !username || !password) return;
+            userAccounts.push({ id: Date.now(), name, username, password, role });
+            closeUserModal();
+            renderAll();
+        }
+
+        function deleteUser(id) {
+            if (confirm("Hapus akun pengguna ini?")) {
+                userAccounts = userAccounts.filter(u => u.id !== id);
+                renderAll();
+            }
+        }
+
+        function openFinanceModal(type) {
+            document.getElementById('input-fin-type').value = type;
+            document.getElementById('modal-finance-title').innerText = 'Catat Kas ' + type;
+            document.getElementById('modal-finance').classList.remove('hidden');
+            document.getElementById('modal-finance').classList.add('flex');
+        }
+        function closeFinanceModal() { document.getElementById('modal-finance').classList.add('hidden'); document.getElementById('modal-finance').classList.remove('flex'); }
+
+        function saveFinanceTransaction() {
+            const type = document.getElementById('input-fin-type').value;
+            const desc = document.getElementById('input-fin-desc').value || 'Transaksi Kas';
+            const amount = parseInt(document.getElementById('input-fin-amount').value) || 0;
+            if (amount <= 0) return;
+            const today = new Date();
+            const dateStr = String(today.getDate()).padStart(2,'0') + '/' + String(today.getMonth()+1).padStart(2,'0') + '/' + today.getFullYear();
+            financeTransactions.unshift({ id: Date.now(), date: dateStr, desc, amount, type });
+            closeFinanceModal();
+            renderAll();
+        }
+
+        function payTuition(id) {
+            const s = students.find(item => item.id === id);
+            if (s) {
+                s.tuition += 10000;
+                const today = new Date();
+                const dateStr = String(today.getDate()).padStart(2,'0') + '/' + String(today.getMonth()+1).padStart(2,'0') + '/' + today.getFullYear();
+                financeTransactions.unshift({ id: Date.now(), date: dateStr, desc: 'Iuran Kas ' + s.name, amount: 10000, type: 'Masuk' });
+                renderAll();
+            }
+        }
+
+        function renderAttendanceList() {
+            const container = document.getElementById('qr-student-list');
+            container.innerHTML = '';
+            students.forEach(s => {
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${s.name}</p>
+                            <p class="text-[10px] text-slate-500">NISN: ${s.nisn}</p>
+                        </div>
+                        <button onclick="toggleAttendance(${s.id})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${s.status === 'Hadir' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                            ${s.status === 'Hadir' ? '✓ Hadir' : 'Scan Manual'}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderWaQueue() {
+            const tbody = document.getElementById('wa-queue-table-body');
+            tbody.innerHTML = '';
+            students.forEach(s => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4">${s.parent}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-600">${s.parentWa}</td>
+                        <td class="py-3 px-4">${s.status}</td>
+                        <td class="py-3 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Terjadwal (18.00)</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subject-cards-container');
+            container.innerHTML = '';
+            subjects.forEach((sub, idx) => {
+                container.innerHTML += `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${sub.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-user-tie mr-1"></i> ${sub.teacher}</p>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openSubjectModal(${idx})" class="p-2 text-indigoCustom hover:bg-indigo-50 rounded-lg transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="deleteSubject(${idx})" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderHomeroom() {
+            document.getElementById('display-hr-name').innerText = homeroomTeacher.name;
+            document.getElementById('display-hr-nip').innerText = homeroomTeacher.nip;
+            document.getElementById('display-hr-phone').innerHTML = `<i class="fa-solid fa-phone text-emerald-500 mr-1.5"></i>${homeroomTeacher.phone}`;
+            document.getElementById('display-hr-email').innerHTML = `<i class="fa-solid fa-envelope text-indigo-500 mr-1.5"></i>${homeroomTeacher.email}`;
+        }
+
+        function toggleAttendance(id) {
+            const s = students.find(item => item.id === id);
+            if (s) {
+                if (s.status === 'Hadir') { s.status = 'Alpa'; s.time = '-'; }
+                else {
+                    s.status = 'Hadir';
+                    const now = new Date();
+                    s.time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                }
+                renderAll();
+            }
+        }
+
+        function resetAttendanceToday() {
+            students.forEach(s => { s.status = 'Alpa'; s.time = '-'; });
+            renderAll();
+        }
+
+        function triggerWaReportNow() { alert("Laporan Pukul 18.00 WIB Berhasil Dikirimkan ke Kontak WA Orang Tua!"); }
+
+        function openSubjectModal(index = -1) {
+            document.getElementById('edit-subject-index').value = index;
+            if (index >= 0) {
+                document.getElementById('modal-subject-title').innerText = 'Edit Mata Pelajaran';
+                document.getElementById('input-subject-name').value = subjects[index].name;
+                document.getElementById('input-subject-teacher').value = subjects[index].teacher;
+            } else {
+                document.getElementById('modal-subject-title').innerText = 'Tambah Mata Pelajaran';
+                document.getElementById('input-subject-name').value = '';
+                document.getElementById('input-subject-teacher').value = '';
+            }
+            document.getElementById('modal-subject').classList.remove('hidden');
+            document.getElementById('modal-subject').classList.add('flex');
+        }
+        function closeSubjectModal() { document.getElementById('modal-subject').classList.add('hidden'); document.getElementById('modal-subject').classList.remove('flex'); }
+
+        function saveSubject() {
+            const index = parseInt(document.getElementById('edit-subject-index').value);
+            const name = document.getElementById('input-subject-name').value;
+            const teacher = document.getElementById('input-subject-teacher').value;
+            if (!name || !teacher) return;
+            if (index >= 0) subjects[index] = { name, teacher };
+            else subjects.push({ name, teacher });
+            closeSubjectModal(); renderAll();
+        }
+
+        function deleteSubject(index) { if (confirm("Hapus mata pelajaran ini?")) { subjects.splice(index, 1); renderAll(); } }
+
+        function openStudentModal() { document.getElementById('modal-student').classList.remove('hidden'); document.getElementById('modal-student').classList.add('flex'); }
+        function closeStudentModal() { document.getElementById('modal-student').classList.add('hidden'); document.getElementById('modal-student').classList.remove('flex'); }
+
+        function saveStudent() {
+            const name = document.getElementById('input-nama-siswa').value;
+            const nisn = document.getElementById('input-nisn-siswa').value;
+            const gender = document.getElementById('input-jk-siswa').value;
+            const parent = document.getElementById('input-nama-wali').value;
+            const wa = document.getElementById('input-wa-wali').value;
+            if (!name || !nisn) return;
+            students.push({ id: Date.now(), name, nisn, gender, parent: parent || '-', parentWa: wa || '-', status: 'Alpa', time: '-', tuition: 0, mathGrade: 0, indoGrade: 0, ipaGrade: 0 });
+            closeStudentModal(); renderAll();
+        }
+
+        function deleteStudent(id) { students = students.filter(s => s.id !== id); renderAll(); }
+
+        function openHomeroomModal() {
+            document.getElementById('input-hr-name').value = homeroomTeacher.name;
+            document.getElementById('input-hr-nip').value = homeroomTeacher.nip;
+            document.getElementById('input-hr-phone').value = homeroomTeacher.phone;
+            document.getElementById('input-hr-email').value = homeroomTeacher.email;
+            document.getElementById('modal-homeroom').classList.remove('hidden');
+            document.getElementById('modal-homeroom').classList.add('flex');
+        }
+        function closeHomeroomModal() { document.getElementById('modal-homeroom').classList.add('hidden'); document.getElementById('modal-homeroom').classList.remove('flex'); }
+
+        function saveHomeroomTeacher() {
+            homeroomTeacher.name = document.getElementById('input-hr-name').value;
+            homeroomTeacher.nip = document.getElementById('input-hr-nip').value;
+            homeroomTeacher.phone = document.getElementById('input-hr-phone').value;
+            homeroomTeacher.email = document.getElementById('input-hr-email').value;
+            closeHomeroomModal(); renderAll();
+        }
+
+        function startScanner() {
+            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 200, height: 200 } },
+                (decodedText) => {
+                    const student = students.find(s => s.nisn === decodedText);
+                    if (student) {
+                        student.status = 'Hadir';
+                        const now = new Date();
+                        student.time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                        renderAll();
+                        const res = document.getElementById('scan-result');
+                        res.classList.remove('hidden');
+                        setTimeout(() => res.classList.add('hidden'), 3000);
+                    }
+                },
+                () => {}
+            ).catch(err => console.error(err));
+        }
+
+        function stopScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => { document.getElementById('reader').innerHTML = ''; }).catch(err => console.error(err));
+            }
+        }
+    </script>
+</body>
+</html>
